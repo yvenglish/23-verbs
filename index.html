@@ -302,11 +302,11 @@ const verbs=[
     ],
     "note": "Como auxiliar: Do you work here? (Você trabalha aqui?) / Does she work here? (Ela trabalha aqui?) / She doesn't work here. (Ela não trabalha aqui.) Após do, does, don't e doesn't, o verbo principal fica na forma base: work, não works. Compare com to be: Is she ready? (Ela está pronta?) — não usamos does.",
     "quiz": [
-      "___ you study at night?",
-      "Do",
-      "Does",
-      "Are",
-      "Você estuda à noite?"
+      "He ___ his homework after school.",
+      "does",
+      "do",
+      "makes",
+      "Ele faz a lição de casa depois da escola."
     ],
     "usage": [
       [
@@ -329,7 +329,8 @@ const verbs=[
         "Is she tired?",
         "Ela está cansada? (to be, sem auxiliar do/does)"
       ]
-    ]
+    ],
+    "quizNote": "Neste exemplo, do significa fazer. Com he, she e it, a forma afirmativa é does: He does his homework."
   },
   {
     "label": "To say",
@@ -1349,7 +1350,7 @@ let toastTimer;function toast(msg){$('notice').textContent=msg;$('notice').hidde
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-say]');if(b){if(!('speechSynthesis' in window)){toast('Este navegador não oferece leitura em voz alta.');return;}try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-US';u.rate=.86;let voice=speechSynthesis.getVoices().find(v=>v.lang==='en-US');if(voice)u.voice=voice;u.onerror=err=>{if(!['interrupted','canceled'].includes(err.error))toast('Áudio indisponível neste navegador.');};speechSynthesis.speak(u)}catch{toast('Áudio indisponível neste navegador.')}return;}const m=e.target.closest('button[data-mark]');if(m){const i=+m.dataset.mark;reviewed.has(i)?reviewed.delete(i):reviewed.add(i);store('reviewed',[...reviewed]);const done=reviewed.has(i);m.classList.toggle('done',done);m.textContent=done?'✓ Revisado · desfazer':'Marcar como revisado';m.setAttribute('aria-pressed',done);m.closest('.verb').querySelector('.done-dot').hidden=!done;showProgress();filter();}});
 let idx=0,points=0,answered=false,missed=[];
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function question(){answered=false;const p=$('practice');if(idx>=verbs.length){p.innerHTML='<div class="eyebrow">Well done!</div><h3>'+points+' / 23 acertos</h3><p>'+(!missed.length?'Você acertou todos os desafios!':'Revise os verbos que pedem mais atenção: '+missed.map(i=>esc(verbs[i].label.toLowerCase())).join(', ')+'.')+'</p><div class="nextrow"><button class="primary" id="restart">Praticar novamente</button><a class="secondary" href="#verbos">Voltar aos verbos</a></div>';$('restart').onclick=()=>{idx=0;points=0;missed=[];question()};return;}const v=verbs[idx],q=v.quiz;p.innerHTML='<div class="eyebrow">Desafio '+(idx+1)+' de 23 · '+points+' acertos</div><h3 lang="en">'+esc(q[0])+'</h3><p>'+esc(q[4])+'</p><div class="options">'+shuffle(q.slice(1,4)).map(opt=>'<button type="button" class="option" data-opt="'+esc(opt)+'">'+esc(opt)+'</button>').join('')+'</div><div id="feedback" class="feedback" role="status" hidden></div><div class="nextrow"><button class="primary" id="next" hidden>'+(idx===22?'Ver resultado':'Próximo desafio →')+'</button></div>';p.querySelectorAll('.option').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const correct=b.dataset.opt===q[1];if(correct)points++;else missed.push(idx);p.querySelectorAll('.option').forEach(o=>{o.disabled=true;if(o.dataset.opt===q[1])o.classList.add('correct');else if(o===b)o.classList.add('incorrect');});$('feedback').hidden=false;$('feedback').innerHTML='<strong>'+(correct?'Muito bem!':'Quase! A resposta é '+esc(q[1])+'.')+'</strong><br><span lang="en">'+esc(q[0].replace('___',q[1]))+'</span><br>'+esc(v.note);$('next').hidden=false;});$('next').onclick=()=>{idx++;question();};}
+function question(){answered=false;const p=$('practice');if(idx>=verbs.length){p.innerHTML='<div class="eyebrow">Well done!</div><h3>'+points+' / 23 acertos</h3><p>'+(!missed.length?'Você acertou todos os desafios!':'Revise os verbos que pedem mais atenção: '+missed.map(i=>esc(verbs[i].label.toLowerCase())).join(', ')+'.')+'</p><div class="nextrow"><button class="primary" id="restart">Praticar novamente</button><a class="secondary" href="#verbos">Voltar aos verbos</a></div>';$('restart').onclick=()=>{idx=0;points=0;missed=[];question()};return;}const v=verbs[idx],q=v.quiz;p.innerHTML='<div class="eyebrow">Desafio '+(idx+1)+' de 23 · '+points+' acertos</div><h3 lang="en">'+esc(q[0])+'</h3><p>'+esc(q[4])+'</p><div class="options">'+shuffle(q.slice(1,4)).map(opt=>'<button type="button" class="option" data-opt="'+esc(opt)+'">'+esc(opt)+'</button>').join('')+'</div><div id="feedback" class="feedback" role="status" hidden></div><div class="nextrow"><button class="primary" id="next" hidden>'+(idx===22?'Ver resultado':'Próximo desafio →')+'</button></div>';p.querySelectorAll('.option').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const correct=b.dataset.opt===q[1];if(correct)points++;else missed.push(idx);p.querySelectorAll('.option').forEach(o=>{o.disabled=true;if(o.dataset.opt===q[1])o.classList.add('correct');else if(o===b)o.classList.add('incorrect');});$('feedback').hidden=false;$('feedback').innerHTML='<strong>'+(correct?'Muito bem!':'Quase! A resposta é '+esc(q[1])+'.')+'</strong><br><span lang="en">'+esc(q[0].replace('___',q[1]))+'</span><br>'+esc(v.quizNote || v.note);$('next').hidden=false;});$('next').onclick=()=>{idx++;question();};}
 question();$('writing').value=read('writing','');$('writing').addEventListener('input',e=>store('writing',e.target.value));
 let printSaved=[];function beforePrint(){if(printSaved.length)return;printSaved=[...document.querySelectorAll('.verb,.group,#grammar-more')].map(el=>({el,hidden:el.hidden,open:el.open}));printSaved.forEach(({el})=>{el.hidden=false;if(el.tagName==='DETAILS')el.open=true;});}
 function afterPrint(){printSaved.forEach(({el,hidden,open})=>{el.hidden=hidden;if(el.tagName==='DETAILS')el.open=open;});printSaved=[];}
